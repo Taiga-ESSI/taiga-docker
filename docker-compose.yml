@@ -134,7 +134,7 @@ services:
       GOOGLE_AUTH_ALLOWED_DOMAINS: "${GOOGLE_AUTH_ALLOWED_DOMAINS}"
     volumes:
       - ../taiga-front:/taiga
-      - /taiga/node_modules
+      - taiga-front-node-modules:/taiga/node_modules
       - ./conf.json.template:/tmp/conf.json.template
     command: >
       /bin/sh -c "mkdir -p /taiga/dist &&
@@ -204,6 +204,7 @@ volumes:
   taiga-db-data:
   taiga-async-rabbitmq-data:
   taiga-events-rabbitmq-data:
+  taiga-front-node-modules:
 
 
 networks:
