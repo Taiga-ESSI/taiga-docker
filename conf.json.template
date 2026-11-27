@@ -15,7 +15,7 @@
     "googleAuth" : {
     	"enabled": true,
     	"clientId": "${GOOGLE_AUTH_CLIENT_ID}",
-    	"allowedDomains": ["upc.edu", "estudiantat.upc.edu"]
+    	"allowedDomains": ["upc.edu", "estudiantat.upc.edu", "essidoc.epsevg.upc.edu"]
     },
     "feedbackEnabled": true,
     "supportUrl": "https://community.taiga.io/",
