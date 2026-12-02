@@ -59,11 +59,22 @@ cd taiga-docker
 ### 2. Configurar variables de entorno
 
 ```bash
+# Copiar la plantilla si no existe .env
+cp .env.template .env
 # Editar el archivo .env
 nano .env
 ```
 
 **Cambios mínimos requeridos:**
+- `COMPOSE_FILE`: Elegir el modo de despliegue:
+  - **Local / EPSEVG** (puertos publicados `9000`, `8000`, `35729`):
+    ```bash
+    COMPOSE_FILE=docker-compose.yml:docker-compose.ports.yml
+    ```
+  - **FIB** (sin puertos publicados, red externa `traefik-network` y `../traefik.labels`):
+    ```bash
+    COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
+    ```
 - `SECRET_KEY`: Cambiar a un valor único y seguro
 - `POSTGRES_PASSWORD`: Cambiar contraseña de base de datos
 
@@ -538,13 +549,18 @@ docker compose down -v
 
 ```
 taiga-docker/
-├── .env                    # Variables de entorno
-├── docker-compose.yml      # Configuración principal
-├── docker-compose-inits.yml # Inicialización
-├── launch-taiga.sh         # Script de inicio
-├── taiga-manage.sh         # Wrapper para manage.py
+├── .env                       # Variables de entorno (selecciona COMPOSE_FILE)
+├── .env.template              # Plantilla de variables de entorno
+├── docker-compose.yml         # Configuración base (sin puertos ni Traefik)
+├── docker-compose.ports.yml   # Overlay para local / EPSEVG (puertos 9000, 8000, 35729)
+├── docker-compose.traefik.yml # Overlay para FIB (traefik-network + ../traefik.labels)
+├── docker-compose-inits.yml   # Inicialización (taiga-manage)
+├── conf.json.template         # Plantilla de configuración del frontend
+├── render-conf.py             # Genera conf.json dinámicamente desde .env
+├── launch-taiga.sh            # Script de inicio (respeta COMPOSE_FILE)
+├── taiga-manage.sh            # Wrapper para manage.py
 └── taiga-gateway/
-    └── taiga.conf          # Configuración Nginx interno
+    └── taiga.conf             # Configuración Nginx interno
 ```
 
 ---
