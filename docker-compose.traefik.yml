@@ -1,0 +1,12 @@
+services:
+  taiga-gateway:
+    networks:
+      - traefik-network
+    label_file:
+      - ../traefik.labels
+
+networks:
+  traefik-network:
+    name: traefik-network
+    driver: bridge
+    external: true

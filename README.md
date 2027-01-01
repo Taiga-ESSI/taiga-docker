@@ -59,11 +59,22 @@ cd taiga-docker
 ### 2. Configurar variables de entorno
 
 ```bash
+# Copiar la plantilla si no existe .env
+cp .env.template .env
 # Editar el archivo .env
 nano .env
 ```
 
 **Cambios mínimos requeridos:**
+- `COMPOSE_FILE`: Elegir el modo de despliegue:
+  - **Local / EPSEVG** (puertos publicados `9000`, `8000`, `35729`):
+    ```bash
+    COMPOSE_FILE=docker-compose.yml:docker-compose.ports.yml
+    ```
+  - **FIB** (sin puertos publicados, red externa `traefik-network` y `../traefik.labels`):
+    ```bash
+    COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
+    ```
 - `SECRET_KEY`: Cambiar a un valor único y seguro
 - `POSTGRES_PASSWORD`: Cambiar contraseña de base de datos
 
@@ -142,7 +153,8 @@ GOOGLE_AUTH_AUTO_CREATE=true
 # ===========================================
 TAIGA_METRICS_PROVIDER=internal      # internal o external
 TAIGA_METRICS_SNAPSHOT_TTL=60        # TTL en minutos
-LD_TAIGA_BACKEND_URL=""              # URL del backend de LD
+LD_TAIGA_BACKEND_URL=""              # URL del backend de LD (sin /api)
+LD_API_KEY=""                        # Misma clave que el dashboard (cabecera X-LD-API-Key)
 LD_TAIGA_TIMEOUT=15                  # Timeout en segundos
 
 # ===========================================
@@ -209,7 +221,8 @@ CORS_ALLOWED_ORIGINS=""              # Comma-separated URLs adicionales
 |----------|-------------|-------------------|
 | `TAIGA_METRICS_PROVIDER` | `internal` o `external` | `internal` |
 | `TAIGA_METRICS_SNAPSHOT_TTL` | TTL del caché (minutos) | `60` |
-| `LD_TAIGA_BACKEND_URL` | URL de Learning Dashboard | `""` |
+| `LD_TAIGA_BACKEND_URL` | URL de Learning Dashboard (sin `/api`) | `""` |
+| `LD_API_KEY` | Clave compartida enviada como `X-LD-API-Key` | `""` |
 | `LD_TAIGA_TIMEOUT` | Timeout (segundos) | `15` |
 
 ---
@@ -293,6 +306,7 @@ TAIGA_METRICS_SNAPSHOT_TTL=60
 # O usar Learning Dashboard externo
 TAIGA_METRICS_PROVIDER=external
 LD_TAIGA_BACKEND_URL=https://ld-backend.example.com
+LD_API_KEY=copy-the-root-LD_API_KEY-here
 LD_TAIGA_TIMEOUT=15
 ```
 
@@ -304,6 +318,7 @@ Añadir a `&default-back-environment`:
 TAIGA_METRICS_PROVIDER: "${TAIGA_METRICS_PROVIDER}"
 TAIGA_METRICS_SNAPSHOT_TTL: "${TAIGA_METRICS_SNAPSHOT_TTL}"
 LD_TAIGA_BACKEND_URL: "${LD_TAIGA_BACKEND_URL}"
+LD_API_KEY: "${LD_API_KEY}"
 LD_TAIGA_TIMEOUT: "${LD_TAIGA_TIMEOUT}"
 ```
 
@@ -534,13 +549,18 @@ docker compose down -v
 
 ```
 taiga-docker/
-├── .env                    # Variables de entorno
-├── docker-compose.yml      # Configuración principal
-├── docker-compose-inits.yml # Inicialización
-├── launch-taiga.sh         # Script de inicio
-├── taiga-manage.sh         # Wrapper para manage.py
+├── .env                       # Variables de entorno (selecciona COMPOSE_FILE)
+├── .env.template              # Plantilla de variables de entorno
+├── docker-compose.yml         # Configuración base (sin puertos ni Traefik)
+├── docker-compose.ports.yml   # Overlay para local / EPSEVG (puertos 9000, 8000, 35729)
+├── docker-compose.traefik.yml # Overlay para FIB (traefik-network + ../traefik.labels)
+├── docker-compose-inits.yml   # Inicialización (taiga-manage)
+├── conf.json.template         # Plantilla de configuración del frontend
+├── render-conf.py             # Genera conf.json dinámicamente desde .env
+├── launch-taiga.sh            # Script de inicio (respeta COMPOSE_FILE)
+├── taiga-manage.sh            # Wrapper para manage.py
 └── taiga-gateway/
-    └── taiga.conf          # Configuración Nginx interno
+    └── taiga.conf             # Configuración Nginx interno
 ```
 
 ---
